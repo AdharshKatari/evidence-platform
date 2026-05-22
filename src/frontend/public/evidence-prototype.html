@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EVIDENCE — AI Forensic Intelligence Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#030508;--bg2:#0c1420;--bg3:#111d2e;
+  --cyan:#00e5ff;--red:#ff3b6b;--gold:#f0b400;
+  --text:#e8edf5;--muted:#6a8099;
+  --border:rgba(0,229,255,0.12);
+  --glass:rgba(12,20,32,0.92);
+  --sidebar-w:240px;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;overflow:hidden}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--cyan);border-radius:2px}
+#boot{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  transition:opacity 0.8s ease;
+}
+#boot.fade-out{opacity:0;pointer-events:none}
+.boot-grid{
+  position:absolute;inset:0;
+  background-image:linear-gradient(rgba(0,229,255,0.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,0.04) 1px,transparent 1px);
+  background-size:40px 40px;
+  animation:gridPulse 3s ease-in-out infinite;
+}
+@keyframes gridPulse{0%,100%{opacity:0.5}50%{opacity:1}}
+.boot-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(56px,12vw,120px);
+  letter-spacing:0.15em;
+  color:var(--cyan);
+  text-shadow:0 0 40px rgba(0,229,255,0.8),0 0 80px rgba(0,229,255,0.4);
+  animation:titleGlow 2s ease-in-out infinite alternate;
+  position:relative;z-index:1;
+}
+@keyframes titleGlow{
+  from{text-shadow:0 0 20px rgba(0,229,255,0.6),0 0 60px rgba(0,229,255,0.3)}
+  to{text-shadow:0 0 60px rgba(0,229,255,1),0 0 100px rgba(0,229,255,0.6)}
+}
+.boot-sub{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;letter-spacing:0.25em;
+  color:var(--muted);margin-top:8px;position:relative;z-index:1;
+}
+.boot-bar-wrap{width:min(400px,80vw);margin-top:40px;position:relative;z-index:1}
+.boot-bar-track{height:2px;background:rgba(0,229,255,0.15);border-radius:1px;overflow:hidden}
+.boot-bar-fill{height:100%;background:linear-gradient(90deg,var(--cyan),#0af);border-radius:1px;width:0%;transition:width 0.4s ease;box-shadow:0 0 8px var(--cyan)}
+.boot-msg{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);margin-top:10px;letter-spacing:0.1em;height:16px}
+.boot-scanline{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);animation:scanDown 3s linear infinite;opacity:0.3}
+@keyframes scanDown{0%{top:0}100%{top:100%}}
+#app{display:none;height:100vh;flex-direction:column}
+#app.visible{display:flex}
+.topbar{
+  height:52px;background:var(--glass);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 16px;gap:10px;
+  position:sticky;top:0;z-index:100;flex-shrink:0;
+}
+.topbar-logo{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:0.15em;color:var(--cyan);text-shadow:0 0 12px rgba(0,229,255,0.6);white-space:nowrap}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#00ff88;box-shadow:0 0 8px #00ff88;animation:statusPulse 2s ease-in-out infinite;flex-shrink:0}
+@keyframes statusPulse{0%,100%{box-shadow:0 0 4px #00ff88}50%{box-shadow:0 0 14px #00ff88}}
+.status-label{font-family:'Share Tech Mono',monospace;font-size:10px;color:#00ff88;letter-spacing:0.12em;white-space:nowrap}
+.topbar-clock{font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--muted);margin-left:auto;white-space:nowrap}
+.alert-badge{background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;animation:badgePulse 1.5s ease-in-out infinite;white-space:nowrap;flex-shrink:0;border:none;cursor:pointer}
+@keyframes badgePulse{0%,100%{box-shadow:0 0 0 0 rgba(255,59,107,0.4)}50%{box-shadow:0 0 0 6px rgba(255,59,107,0)}}
+.classified-badge{font-family:'Share Tech Mono',monospace;font-size:9px;border:1px solid var(--gold);color:var(--gold);padding:3px 8px;border-radius:2px;white-space:nowrap;flex-shrink:0;letter-spacing:0.1em}
+.tb-btn{background:rgba(0,229,255,0.08);border:1px solid var(--border);color:var(--cyan);padding:5px 12px;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s;white-space:nowrap;flex-shrink:0}
+.tb-btn:hover{background:rgba(0,229,255,0.18);box-shadow:0 0 12px rgba(0,229,255,0.3)}
+.tb-icon-btn{background:transparent;border:1px solid var(--border);color:var(--muted);width:32px;height:32px;border-radius:4px;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+.tb-icon-btn:hover{border-color:var(--cyan);color:var(--cyan)}
+.hamburger{display:none}
+.body-row{display:flex;flex:1;overflow:hidden}
+.sidebar{width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;overflow-y:auto;flex-shrink:0;transition:transform 0.3s ease}
+.sidebar-nav{padding:12px 0}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 16px;cursor:pointer;transition:all 0.2s;color:var(--muted);font-size:13px;font-weight:500;position:relative}
+.nav-item:hover{background:rgba(0,229,255,0.05);color:var(--text)}
+.nav-item.active{background:rgba(0,229,255,0.1);color:var(--cyan);border-right:2px solid var(--cyan)}
+.nav-icon{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;flex-shrink:0}
+.nav-badge.gold-b{background:var(--gold);color:var(--bg)}
+.sidebar-section{padding:12px 16px 6px;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.15em;border-top:1px solid var(--border)}
+.case-item{padding:8px 16px;cursor:pointer;transition:background 0.2s;border-bottom:1px solid rgba(0,229,255,0.04)}
+.case-item:hover{background:rgba(0,229,255,0.04)}
+.case-id{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)}
+.case-name{font-size:12px;font-weight:600;color:var(--text);margin:2px 0}
+.cs-badge{display:inline-block;font-size:9px;font-weight:700;padding:1px 6px;border-radius:2px;letter-spacing:0.08em}
+.bc{background:rgba(255,59,107,0.2);color:var(--red);border:1px solid rgba(255,59,107,0.3)}
+.ba{background:rgba(0,229,255,0.15);color:var(--cyan);border:1px solid rgba(0,229,255,0.3)}
+.bp{background:rgba(240,180,0,0.15);color:var(--gold);border:1px solid rgba(240,180,0,0.3)}
+.bz{background:rgba(0,255,136,0.15);color:#00ff88;border:1px solid rgba(0,255,136,0.3)}
+.bl{background:rgba(255,59,107,0.2);color:var(--red);border:1px solid rgba(255,59,107,0.3)}
+.analyst-info{margin-top:auto;padding:12px 16px;border-top:1px solid var(--border)}
+.analyst-name{font-size:12px;font-weight:600;color:var(--text)}
+.analyst-role{font-size:10px;color:var(--muted);font-family:'Share Tech Mono',monospace}
+.analyst-id{font-size:9px;color:var(--muted);margin-top:2px;font-family:'Share Tech Mono',monospace}
+.main{flex:1;overflow-y:auto;background:var(--bg);position:relative}
+.view{display:none;padding:20px;animation:viewIn 0.3s ease}
+.view.active{display:block}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.main::before{content:'';position:fixed;top:52px;left:var(--sidebar-w);right:0;bottom:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,229,255,0.012) 2px,rgba(0,229,255,0.012) 4px);pointer-events:none;z-index:50}
+.view-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.view-title{font-family:'Bebas Neue',sans-serif;font-size:28px;letter-spacing:0.1em;color:var(--cyan)}
+.view-subtitle{font-size:12px;color:var(--muted);font-family:'Share Tech Mono',monospace}
+.btn-primary{background:rgba(0,229,255,0.1);border:1px solid rgba(0,229,255,0.4);color:var(--cyan);padding:7px 14px;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.btn-primary:hover{background:rgba(0,229,255,0.2);box-shadow:0 0 16px rgba(0,229,255,0.3)}
+.btn-danger{background:rgba(255,59,107,0.1);border:1px solid rgba(255,59,107,0.4);color:var(--red);padding:7px 14px;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.btn-danger:hover{background:rgba(255,59,107,0.2)}
+.btn-gold{background:rgba(240,180,0,0.1);border:1px solid rgba(240,180,0,0.4);color:var(--gold);padding:7px 14px;border-radius:4px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.2s}
+.btn-gold:hover{background:rgba(240,180,0,0.2)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:16px;border-top:3px solid var(--cyan);transition:transform 0.2s}
+.stat-card:hover{transform:translateY(-2px)}
+.stat-card:nth-child(2){border-top-color:var(--red)}
+.stat-card:nth-child(3){border-top-color:var(--gold)}
+.stat-card:nth-child(4){border-top-color:#00ff88}
+.stat-value{font-family:'Bebas Neue',sans-serif;font-size:36px;line-height:1;color:var(--cyan)}
+.stat-card:nth-child(2) .stat-value{color:var(--red)}
+.stat-card:nth-child(3) .stat-value{color:var(--gold)}
+.stat-card:nth-child(4) .stat-value{color:#00ff88}
+.stat-label{font-size:11px;color:var(--muted);margin-top:4px;font-weight:500}
+.stat-delta{font-size:10px;color:#00ff88;margin-top:4px}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:16px}
+.card-title{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:0.15em;margin-bottom:12px;text-transform:uppercase}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.event-item{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid rgba(0,229,255,0.06)}
+.event-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.ed-c{background:var(--cyan);box-shadow:0 0 6px var(--cyan)}
+.ed-r{background:var(--red);box-shadow:0 0 6px var(--red)}
+.ed-g{background:var(--gold);box-shadow:0 0 6px var(--gold)}
+.ed-m{background:var(--muted)}
+.event-time{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);white-space:nowrap}
+.event-text{font-size:12px;color:var(--text);line-height:1.4}
+.ev-badge{display:inline-block;font-size:9px;font-weight:700;padding:1px 6px;border-radius:2px;margin-left:6px;letter-spacing:0.08em}
+.ev-con{background:rgba(255,59,107,0.2);color:var(--red);border:1px solid rgba(255,59,107,0.3)}
+.ev-ai{background:rgba(0,229,255,0.15);color:var(--cyan);border:1px solid rgba(0,229,255,0.3)}
+.alert-item{padding:8px;border-radius:4px;margin-bottom:8px;border-left:3px solid var(--red);background:rgba(255,59,107,0.05);font-size:12px}
+.alert-item.al-gold{border-left-color:var(--gold);background:rgba(240,180,0,0.05)}
+.alert-item.al-cyan{border-left-color:var(--cyan);background:rgba(0,229,255,0.05)}
+.alert-title{font-weight:600;color:var(--text);margin-bottom:2px}
+.alert-time{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)}
+.scan-status{display:flex;align-items:center;gap:8px;padding:8px 12px;background:rgba(0,229,255,0.05);border:1px solid rgba(0,229,255,0.15);border-radius:4px;margin-bottom:16px;font-size:12px;color:var(--muted)}
+.scan-pulse{width:8px;height:8px;border-radius:50%;background:var(--cyan);flex-shrink:0;animation:statusPulse 1s ease-in-out infinite}
+.upload-zone{border:2px dashed rgba(0,229,255,0.3);border-radius:8px;padding:32px;text-align:center;cursor:pointer;transition:all 0.2s;margin-bottom:16px;background:rgba(0,229,255,0.02)}
+.upload-zone:hover,.upload-zone.drag-over{border-color:var(--cyan);background:rgba(0,229,255,0.06);box-shadow:0 0 20px rgba(0,229,255,0.15)}
+.upload-icon{font-size:32px;margin-bottom:8px}
+.upload-text{color:var(--muted);font-size:13px}
+.upload-text span{color:var(--cyan);cursor:pointer}
+.search-bar{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:8px 12px;color:var(--text);font-size:13px;font-family:'Inter',sans-serif;margin-bottom:12px;outline:none;transition:border-color 0.2s}
+.search-bar:focus{border-color:var(--cyan)}
+.evidence-table{width:100%;border-collapse:collapse}
+.evidence-table th{text-align:left;padding:8px 10px;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:0.1em;border-bottom:1px solid var(--border)}
+.evidence-table td{padding:8px 10px;border-bottom:1px solid rgba(0,229,255,0.04);font-size:12px}
+.evidence-table tr:hover td{background:rgba(0,229,255,0.03)}
+.file-icon{font-size:16px;margin-right:6px}
+.file-name{font-weight:500;color:var(--text)}
+.file-meta{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)}
+.queue-item{padding:10px;background:rgba(0,229,255,0.03);border:1px solid rgba(0,229,255,0.1);border-radius:4px;margin-bottom:8px}
+.queue-name{font-size:12px;font-weight:500;margin-bottom:6px;color:var(--text)}
+.progress-track{height:3px;background:rgba(0,229,255,0.1);border-radius:2px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--cyan),#0af);border-radius:2px;box-shadow:0 0 6px var(--cyan);animation:progressAnim 2s ease-in-out infinite}
+@keyframes progressAnim{0%{width:0%}50%{width:80%}100%{width:100%}}
+.filter-bar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.filter-btn{padding:5px 14px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:12px;cursor:pointer;transition:all 0.2s}
+.filter-btn.active{border-color:var(--cyan);color:var(--cyan);background:rgba(0,229,255,0.08)}
+#graphCanvas{width:100%;height:420px;border:1px solid var(--border);border-radius:6px;cursor:grab;display:block}
+#graphCanvas:active{cursor:grabbing}
+.graph-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;margin-bottom:12px;font-size:11px}
+.legend-item{display:flex;align-items:center;gap:6px;color:var(--muted)}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.node-info{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:14px;margin-top:12px;display:none}
+.node-info.visible{display:block}
+.node-info-name{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--cyan)}
+.node-info-details{font-size:12px;color:var(--muted);margin-top:4px}
+.ocr-files{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.ocr-file-btn{padding:5px 14px;border-radius:4px;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:12px;cursor:pointer;transition:all 0.2s}
+.ocr-file-btn.active{border-color:var(--cyan);color:var(--cyan);background:rgba(0,229,255,0.08)}
+.ocr-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.chat-messages{display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto}
+.msg{max-width:80%;padding:8px 12px;border-radius:8px;font-size:12px;line-height:1.5}
+.msg.left{align-self:flex-start;background:var(--bg3);border-bottom-left-radius:2px}
+.msg.right{align-self:flex-end;background:rgba(0,229,255,0.1);border-bottom-right-radius:2px;border:1px solid rgba(0,229,255,0.2)}
+.msg-sender{font-size:10px;color:var(--muted);margin-bottom:3px;font-family:'Share Tech Mono',monospace}
+.msg-time{font-size:9px;color:var(--muted);margin-top:3px;font-family:'Share Tech Mono',monospace}
+.kw-r{background:rgba(255,59,107,0.25);color:var(--red);border-radius:2px;padding:0 2px}
+.kw-g{background:rgba(240,180,0,0.25);color:var(--gold);border-radius:2px;padding:0 2px}
+.entity-list{max-height:320px;overflow-y:auto}
+.entity-item{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid rgba(0,229,255,0.06);font-size:12px}
+.entity-type{font-size:9px;font-weight:700;padding:2px 6px;border-radius:2px;letter-spacing:0.08em;flex-shrink:0}
+.et-p{background:rgba(0,229,255,0.15);color:var(--cyan);border:1px solid rgba(0,229,255,0.3)}
+.et-o{background:rgba(240,180,0,0.15);color:var(--gold);border:1px solid rgba(240,180,0,0.3)}
+.et-l{background:rgba(0,255,136,0.15);color:#00ff88;border:1px solid rgba(0,255,136,0.3)}
+.et-k{background:rgba(255,59,107,0.15);color:var(--red);border:1px solid rgba(255,59,107,0.3)}
+.entity-count{margin-left:auto;font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)}
+.meta-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.meta-item{background:var(--bg3);border-radius:4px;padding:8px}
+.meta-key{font-size:10px;color:var(--muted);font-family:'Share Tech Mono',monospace}
+.meta-val{font-size:12px;color:var(--text);margin-top:2px;font-weight:500}
+.rings-row{display:flex;gap:24px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+.ring-wrap{text-align:center}
+.ring-label{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:0.1em;color:var(--muted);margin-top:6px}
+.suspect-cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.suspect-card{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:16px}
+.suspect-name{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:0.08em;color:var(--text)}
+.suspect-id{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:8px}
+.score-bar-wrap{margin:8px 0}
+.score-bar-label{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:4px}
+.score-bar-track{height:4px;background:rgba(255,255,255,0.06);border-radius:2px;overflow:hidden}
+.score-bar-fill{height:100%;border-radius:2px;transition:width 1.2s cubic-bezier(0.4,0,0.2,1)}
+.sbf-r{background:linear-gradient(90deg,var(--red),#ff6b8a);box-shadow:0 0 6px var(--red)}
+.sbf-g{background:linear-gradient(90deg,var(--gold),#ffd433);box-shadow:0 0 6px var(--gold)}
+.sbf-c{background:linear-gradient(90deg,var(--cyan),#4fffff);box-shadow:0 0 6px var(--cyan)}
+.full-alert-item{padding:12px;border-radius:4px;margin-bottom:8px;background:var(--bg2);border:1px solid var(--border);border-left:3px solid var(--red)}
+.full-alert-item.al-gold{border-left-color:var(--gold)}
+.full-alert-item.al-cyan{border-left-color:var(--cyan)}
+.fa-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.fa-title{font-weight:600;font-size:13px}
+.fa-time{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted)}
+.fa-desc{font-size:12px;color:var(--muted)}
+.modal-overlay{position:fixed;inset:0;background:rgba(3,5,8,0.85);z-index:500;align-items:center;justify-content:center;backdrop-filter:blur(4px);display:none}
+.modal-overlay.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:24px;width:min(480px,90vw);max-height:90vh;overflow-y:auto;box-shadow:0 0 40px rgba(0,229,255,0.15)}
+.modal-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:0.1em;color:var(--cyan);margin-bottom:16px}
+.modal input,.modal select,.modal textarea{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:8px 12px;color:var(--text);font-family:'Inter',sans-serif;font-size:13px;margin-bottom:12px;outline:none;transition:border-color 0.2s}
+.modal input:focus,.modal select:focus,.modal textarea:focus{border-color:var(--cyan)}
+.modal select option{background:var(--bg2)}
+.modal-label{font-size:12px;color:var(--muted);margin-bottom:4px;display:block}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:4px}
+#toast-container{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast{background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:10px 16px;font-size:13px;color:var(--text);box-shadow:0 4px 20px rgba(0,0,0,0.5);animation:toastIn 0.3s ease;max-width:300px}
+.toast.success{border-left:3px solid #00ff88}
+.toast.error{border-left:3px solid var(--red)}
+.toast.info{border-left:3px solid var(--cyan)}
+.toast.warning{border-left:3px solid var(--gold)}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+@keyframes toastOut{to{opacity:0;transform:translateX(20px)}}
+.case-notes-ta{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:10px 12px;color:var(--text);font-family:'Share Tech Mono',monospace;font-size:12px;resize:vertical;outline:none;transition:border-color 0.2s;min-height:80px}
+.case-notes-ta:focus{border-color:var(--cyan)}
+.ap{display:none;padding:10px;background:rgba(0,229,255,0.04);border:1px solid rgba(0,229,255,0.15);border-radius:4px;margin-bottom:16px}
+.ap.visible{display:block}
+.ap-text{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--cyan);margin-bottom:6px}
+.ap-bar-track{height:3px;background:rgba(0,229,255,0.1);border-radius:2px;overflow:hidden}
+.ap-bar-fill{height:100%;background:linear-gradient(90deg,var(--cyan),#0af);width:0%;transition:width 0.3s ease;box-shadow:0 0 6px var(--cyan)}
+@media(max-width:900px){
+  :root{--sidebar-w:0px}
+  .sidebar{position:fixed;left:0;top:52px;bottom:0;z-index:200;transform:translateX(-240px);width:240px}
+  .sidebar.open{transform:translateX(0)}
+  .hamburger{display:flex}
+  .main::before{left:0}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .two-col{grid-template-columns:1fr}
+  .suspect-cards-grid{grid-template-columns:1fr}
+  .ocr-grid{grid-template-columns:1fr}
+  .classified-badge,.status-label{display:none}
+}
+@media(max-width:520px){
+  .topbar-clock{display:none}
+  .view{padding:12px}
+  .topbar{gap:6px;padding:0 10px}
+  .stats-grid{grid-template-columns:1fr 1fr}
+  .rings-row{gap:12px}
+}
+</style>
+</head>
+<body>
+
+<div id="boot">
+  <div class="boot-grid"></div>
+  <div class="boot-scanline"></div>
+  <div class="boot-title">EVIDENCE</div>
+  <div class="boot-sub">AI FORENSIC INTELLIGENCE PLATFORM // v4.1.7</div>
+  <div class="boot-bar-wrap">
+    <div class="boot-bar-track"><div class="boot-bar-fill" id="bootBar"></div></div>
+    <div class="boot-msg" id="bootMsg">Initializing secure environment...</div>
+  </div>
+</div>
+
+<div id="app">
+  <div class="topbar">
+    <button class="tb-icon-btn hamburger" id="hamburgerBtn" aria-label="Toggle menu">&#9776;</button>
+    <div class="topbar-logo">&#9632; EVIDENCE</div>
+    <div class="status-dot"></div>
+    <span class="status-label">SYSTEM ONLINE</span>
+    <div class="topbar-clock" id="clock">00:00:00 UTC</div>
+    <button class="alert-badge" id="alertBadge" onclick="switchView('alerts')">&#9888; <span id="alertCount">7</span> ALERTS</button>
+    <div class="classified-badge">CLASSIFIED // LEO</div>
+    <button class="tb-btn" onclick="openNewCaseModal()">+ NEW CASE</button>
+    <button class="tb-icon-btn" onclick="showToast('Settings panel coming soon','info')" aria-label="Settings">&#9881;</button>
+  </div>
+
+  <div class="body-row">
+    <div class="sidebar" id="sidebar">
+      <nav class="sidebar-nav">
+        <div class="nav-item active" onclick="switchView('dashboard')" id="nav-dashboard"><span class="nav-icon">&#9632;</span>Dashboard</div>
+        <div class="nav-item" onclick="switchView('evidence')" id="nav-evidence"><span class="nav-icon">&#128196;</span>Evidence Locker<span class="nav-badge" id="evBadge">12</span></div>
+        <div class="nav-item" onclick="switchView('timeline')" id="nav-timeline"><span class="nav-icon">&#9679;</span>Timeline</div>
+        <div class="nav-item" onclick="switchView('graph')" id="nav-graph"><span class="nav-icon">&#9670;</span>Suspect Graph</div>
+        <div class="nav-item" onclick="switchView('ocr')" id="nav-ocr"><span class="nav-icon">&#9741;</span>OCR Extraction</div>
+        <div class="nav-item" onclick="switchView('scores')" id="nav-scores"><span class="nav-icon">&#9650;</span>Suspicion Scores</div>
+        <div class="nav-item" onclick="switchView('alerts')" id="nav-alerts"><span class="nav-icon">&#9888;</span>Alerts Feed<span class="nav-badge" id="sideAlertBadge">7</span></div>
+      </nav>
+      <div class="sidebar-section">ACTIVE CASES</div>
+      <div id="caseList">
+        <div class="case-item" onclick="switchView('dashboard')"><div class="case-id">EVD-2024-0847</div><div class="case-name">Operation Nightfall</div><span class="cs-badge bc">CRITICAL</span></div>
+        <div class="case-item"><div class="case-id">EVD-2024-0831</div><div class="case-name">Harbor Freight Fraud</div><span class="cs-badge ba">ACTIVE</span></div>
+        <div class="case-item"><div class="case-id">EVD-2024-0819</div><div class="case-name">Digital Silk Road</div><span class="cs-badge ba">ACTIVE</span></div>
+        <div class="case-item"><div class="case-id">EVD-2024-0803</div><div class="case-name">Ghost Protocol Alpha</div><span class="cs-badge bp">PENDING</span></div>
+      </div>
+      <div class="analyst-info">
+        <div style="font-size:10px;color:var(--muted);margin-bottom:4px;font-family:'Share Tech Mono',monospace">ANALYST</div>
+        <div class="analyst-name">Agent J. Mercer</div>
+        <div class="analyst-role">FORENSIC INTELLIGENCE</div>
+        <div class="analyst-id">ID: ANL-7741 // CLEARANCE: L3</div>
+      </div>
+    </div>
+
+    <div class="main" id="mainContent">
+
+      <!-- DASHBOARD -->
+      <div class="view active" id="view-dashboard">
+        <div class="view-header">
+          <div><div class="view-title">OPERATION NIGHTFALL</div><div class="view-subtitle">EVD-2024-0847 // Last updated: 14:23:07 UTC</div></div>
+          <button class="btn-primary" onclick="runAnalysis()">&#9654; Run Analysis</button>
+          <button class="btn-gold" onclick="switchView('evidence')">+ Add Evidence</button>
+        </div>
+        <div class="ap" id="apBlock"><div class="ap-text" id="apText">INITIALIZING AI ANALYSIS ENGINE...</div><div class="ap-bar-track"><div class="ap-bar-fill" id="apBar"></div></div></div>
+        <div class="scan-status"><div class="scan-pulse"></div><span>AI SCAN ACTIVE — Processing evidence batch #14 &nbsp;|&nbsp; 3 models running &nbsp;|&nbsp; ETA: 4 min</span></div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-value">47</div><div class="stat-label">Evidence Files</div><div class="stat-delta">&#8679; +3 since last scan</div></div>
+          <div class="stat-card"><div class="stat-value">12</div><div class="stat-label">Contradictions Detected</div><div class="stat-delta" style="color:var(--red)">&#9888; 2 critical</div></div>
+          <div class="stat-card"><div class="stat-value">89</div><div class="stat-label">Active Entities</div><div class="stat-delta">&#8679; +7 new</div></div>
+          <div class="stat-card"><div class="stat-value">94.7%</div><div class="stat-label">AI Confidence</div><div class="stat-delta" style="color:#00ff88">&#9679; High confidence</div></div>
+        </div>
+        <div class="two-col">
+          <div class="card">
+            <div class="card-title">Latest Timeline Events</div>
+            <div class="event-item"><div class="event-dot ed-r"></div><div><div class="event-time">14:18:03</div><div class="event-text">Suspect alibi contradicts CCTV at Dock 14<span class="ev-badge ev-con">CONTRADICTION</span></div></div></div>
+            <div class="event-item"><div class="event-dot ed-c"></div><div><div class="event-time">13:52:41</div><div class="event-text">AI matched alias "The Architect" = Marcus Chen<span class="ev-badge ev-ai">AI DETECTED</span></div></div></div>
+            <div class="event-item"><div class="event-dot ed-g"></div><div><div class="event-time">12:30:17</div><div class="event-text">Encrypted payload — NORTHSTAR LOGISTICS account</div></div></div>
+            <div class="event-item"><div class="event-dot ed-m"></div><div><div class="event-time">11:45:00</div><div class="event-text">Vehicle EVD-VID-004 spotted at Hamburg Port, Dock 14</div></div></div>
+            <div class="event-item"><div class="event-dot ed-c"></div><div><div class="event-time">10:02:55</div><div class="event-text">New entity: A. Fischer (witness)<span class="ev-badge ev-ai">AI DETECTED</span></div></div></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Active Alerts</div>
+            <div class="alert-item"><div class="alert-title">&#9888; Alias Conflict — Marcus Chen</div><div class="alert-time">14:18:03 UTC</div></div>
+            <div class="alert-item al-gold"><div class="alert-title">&#9733; Financial Transfer Flagged</div><div class="alert-time">13:01:22 UTC</div></div>
+            <div class="alert-item al-cyan"><div class="alert-title">&#9679; New OCR Text Extracted</div><div class="alert-time">12:44:09 UTC</div></div>
+            <div class="alert-item"><div class="alert-title">&#9888; Geolocation Discrepancy</div><div class="alert-time">11:30:17 UTC</div></div>
+          </div>
+        </div>
+        <div class="card"><div class="card-title">Case Notes</div><textarea class="case-notes-ta" placeholder="Enter investigator notes here...">Subject observed making contact at Hamburg Port on multiple occasions. Cross-reference with NORTHSTAR LOGISTICS financial records shows $2.3M in suspicious transfers between Jan-Mar 2024. Viktor Sokolov connection confirmed via OCR extraction of encrypted messages.</textarea></div>
+      </div>
+
+      <!-- EVIDENCE LOCKER -->
+      <div class="view" id="view-evidence">
+        <div class="view-header"><div><div class="view-title">Evidence Locker</div><div class="view-subtitle">EVD-2024-0847 // <span id="evCount">12</span> items</div></div></div>
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+          <div class="upload-icon">&#8613;</div>
+          <div class="upload-text">Drag &amp; drop evidence files, or <span>click to browse</span></div>
+          <div style="font-size:11px;color:var(--muted);margin-top:6px;font-family:'Share Tech Mono',monospace">MAX 500MB // ENCRYPTED TRANSFER</div>
+          <input type="file" id="fileInput" multiple style="display:none" onchange="handleFileUpload(event)">
+        </div>
+        <input type="text" class="search-bar" placeholder="Search evidence files..." id="evidenceSearch" oninput="filterEvidence()">
+        <div class="card" style="margin-bottom:16px">
+          <table class="evidence-table">
+            <thead><tr><th>TYPE</th><th>FILENAME</th><th>ID / SIZE / TIMESTAMP</th><th>STATUS</th></tr></thead>
+            <tbody id="evidenceBody"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-title">Analysis Queue</div>
+          <div class="queue-item"><div class="queue-name">EVD-VID-009_cctv_airport.mp4 — Entity Extraction</div><div class="progress-track"><div class="progress-fill"></div></div></div>
+          <div class="queue-item"><div class="queue-name">EVD-DOC-005_financial_memo.pdf — OCR Pass 2</div><div class="progress-track"><div class="progress-fill" style="animation-delay:0.7s"></div></div></div>
+          <div class="queue-item"><div class="queue-name">EVD-AUD-008_intercepted_call.mp3 — Speech Analysis</div><div class="progress-track"><div class="progress-fill" style="animation-delay:1.4s"></div></div></div>
+        </div>
+      </div>
+
+      <!-- TIMELINE -->
+      <div class="view" id="view-timeline">
+        <div class="view-header"><div><div class="view-title">Case Timeline</div><div class="view-subtitle">EVD-2024-0847 // 12 events</div></div></div>
+        <div class="filter-bar">
+          <button class="filter-btn active" onclick="setTLFilter('all',this)">All Events</button>
+          <button class="filter-btn" onclick="setTLFilter('contradiction',this)">&#9888; Contradictions</button>
+          <button class="filter-btn" onclick="setTLFilter('ai',this)">&#9679; AI Events</button>
+        </div>
+        <div class="card"><div id="timelineEvents"></div></div>
+      </div>
+
+      <!-- SUSPECT GRAPH -->
+      <div class="view" id="view-graph">
+        <div class="view-header">
+          <div><div class="view-title">Suspect Relationship Graph</div><div class="view-subtitle">8 nodes // 14 connections // drag to explore</div></div>
+          <button class="btn-primary" onclick="resetGraph()">Reset View</button>
+          <button class="btn-gold" id="animBtn" onclick="toggleAnimate()">&#9654; Animate</button>
+        </div>
+        <div class="graph-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Primary Suspect</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>Secondary Suspect</div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--cyan)"></div>Person of Interest</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#888"></div>Organization</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#00ff88"></div>Witness</div>
+        </div>
+        <canvas id="graphCanvas"></canvas>
+        <div class="node-info" id="nodeInfo">
+          <div class="node-info-name" id="nodeInfoName">Click a node</div>
+          <div class="node-info-details" id="nodeInfoDetails">Select any node to view its details</div>
+        </div>
+      </div>
+
+      <!-- OCR -->
+      <div class="view" id="view-ocr">
+        <div class="view-header">
+          <div><div class="view-title">OCR Extraction</div><div class="view-subtitle">Entity recognition // keyword analysis</div></div>
+          <button class="btn-primary" onclick="reanalyzeOCR()">&#8635; Re-analyze</button>
+        </div>
+        <div class="ocr-files">
+          <button class="ocr-file-btn active" onclick="setOCRFile(0,this)">&#128240; chat_export_enc.txt</button>
+          <button class="ocr-file-btn" onclick="setOCRFile(1,this)">&#128196; financial_memo.pdf</button>
+          <button class="ocr-file-btn" onclick="setOCRFile(2,this)">&#128247; cctv_frame_grab.png</button>
+        </div>
+        <div class="ocr-grid">
+          <div class="card"><div class="card-title">Extracted Content</div><div class="chat-messages" id="ocrContent"></div></div>
+          <div>
+            <div class="card"><div class="card-title">Detected Entities</div><div class="entity-list" id="entityList"></div></div>
+            <div class="card" style="margin-top:12px"><div class="card-title">File Metadata</div><div class="meta-grid" id="metaGrid"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUSPICION SCORES -->
+      <div class="view" id="view-scores">
+        <div class="view-header">
+          <div><div class="view-title">Suspicion Scores</div><div class="view-subtitle">AI risk assessment // updated 14:23 UTC</div></div>
+          <button class="btn-primary" onclick="recalcScores()">&#8635; Recalculate</button>
+        </div>
+        <div class="rings-row" id="ringsRow"></div>
+        <div class="suspect-cards-grid" id="suspectCards"></div>
+      </div>
+
+      <!-- ALERTS -->
+      <div class="view" id="view-alerts">
+        <div class="view-header">
+          <div><div class="view-title">Alerts Feed</div><div class="view-subtitle" id="alertCountLabel">7 active alerts</div></div>
+          <button class="btn-primary" onclick="simulateAlert()">+ Simulate Alert</button>
+          <button class="btn-danger" onclick="clearAlerts()">Clear All</button>
+        </div>
+        <div id="alertsFeedList"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="newCaseModal">
+  <div class="modal">
+    <div class="modal-title">New Case</div>
+    <label class="modal-label">Case Name</label>
+    <input type="text" id="newCaseName" placeholder="e.g. Operation Phantom">
+    <label class="modal-label">Lead Investigator</label>
+    <input type="text" id="newCaseLead" placeholder="Agent Name">
+    <label class="modal-label">Priority Level</label>
+    <select id="newCasePriority"><option value="CRITICAL">CRITICAL</option><option value="ACTIVE" selected>ACTIVE</option><option value="PENDING">PENDING</option></select>
+    <label class="modal-label">Case Notes</label>
+    <textarea style="height:80px" id="newCaseNotes" placeholder="Initial briefing notes..."></textarea>
+    <div class="modal-btns">
+      <button class="btn-danger" onclick="closeNewCaseModal()">Cancel</button>
+      <button class="btn-primary" onclick="submitNewCase()">Create Case</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+(function(){
+
+// ---- BOOT ----
+var bootMessages=[
+  'Initializing secure environment...',
+  'Loading encryption modules...',
+  'Establishing forensic AI engines...',
+  'Mounting evidence database...',
+  'Verifying analyst credentials...',
+  'Calibrating entity recognition...',
+  'System ready. Welcome, Agent.'
+];
+var bootStep=0;
+var bootBar=document.getElementById('bootBar');
+var bootMsgEl=document.getElementById('bootMsg');
+function runBootStep(){
+  if(bootStep>=bootMessages.length){
+    setTimeout(function(){
+      document.getElementById('boot').classList.add('fade-out');
+      setTimeout(function(){
+        document.getElementById('boot').style.display='none';
+        document.getElementById('app').classList.add('visible');
+        initApp();
+      },800);
+    },400);
+    return;
+  }
+  bootMsgEl.textContent=bootMessages[bootStep];
+  bootBar.style.width=((bootStep+1)/bootMessages.length*100)+'%';
+  bootStep++;
+  setTimeout(runBootStep,360);
+}
+setTimeout(runBootStep,400);
+
+function initApp(){
+  startClock();
+  renderEvidenceTable();
+  renderTimeline();
+  renderOCR(0);
+  renderAlerts();
+  renderSuspectScores();
+  initGraph();
+}
+
+// ---- CLOCK ----
+function startClock(){
+  function tick(){
+    var n=new Date();
+    var h=String(n.getUTCHours()).padStart(2,'0');
+    var m=String(n.getUTCMinutes()).padStart(2,'0');
+    var s=String(n.getUTCSeconds()).padStart(2,'0');
+    document.getElementById('clock').textContent=h+':'+m+':'+s+' UTC';
+  }
+  tick();setInterval(tick,1000);
+}
+
+// ---- NAV ----
+var currentView='dashboard';
+function switchView(v){
+  document.querySelectorAll('.view').forEach(function(el){el.classList.remove('active');});
+  document.querySelectorAll('.nav-item').forEach(function(el){el.classList.remove('active');});
+  var vEl=document.getElementById('view-'+v);
+  if(vEl) vEl.classList.add('active');
+  var nEl=document.getElementById('nav-'+v);
+  if(nEl) nEl.classList.add('active');
+  currentView=v;
+  if(window.innerWidth<=900) document.getElementById('sidebar').classList.remove('open');
+  if(v==='scores') setTimeout(animateScoreBars,100);
+  if(v==='graph') setTimeout(function(){resizeCanvas();drawGraph();},50);
+}
+window.switchView=switchView;
+
+document.getElementById('hamburgerBtn').addEventListener('click',function(){
+  document.getElementById('sidebar').classList.toggle('open');
+});
+
+// ---- EVIDENCE ----
+var evidenceFiles=[
+  {t:'&#127909;',n:'cctv_dock14_0312.mp4',id:'EVD-VID-001',sz:'248 MB',ts:'2024-03-12 09:14',s:'ANALYZED'},
+  {t:'&#127909;',n:'cctv_warehouse_exit.mp4',id:'EVD-VID-002',sz:'189 MB',ts:'2024-03-12 11:32',s:'ANALYZED'},
+  {t:'&#128247;',n:'suspect_a_hotel_lobby.jpg',id:'EVD-IMG-003',sz:'4.2 MB',ts:'2024-03-13 07:55',s:'ALERT'},
+  {t:'&#128247;',n:'vehicle_reg_plate.png',id:'EVD-IMG-004',sz:'1.8 MB',ts:'2024-03-13 08:03',s:'ANALYZED'},
+  {t:'&#128196;',n:'financial_memo_enc.pdf',id:'EVD-DOC-005',sz:'2.1 MB',ts:'2024-03-14 14:20',s:'ALERT'},
+  {t:'&#128196;',n:'northstar_contract.pdf',id:'EVD-DOC-006',sz:'890 KB',ts:'2024-03-14 16:45',s:'ANALYZED'},
+  {t:'&#128441;',n:'chat_export_encrypted.txt',id:'EVD-TXT-007',sz:'340 KB',ts:'2024-03-15 02:11',s:'ANALYZED'},
+  {t:'&#127908;',n:'intercepted_call_a.mp3',id:'EVD-AUD-008',sz:'18.7 MB',ts:'2024-03-15 04:30',s:'PENDING'},
+  {t:'&#127909;',n:'cctv_airport_T2.mp4',id:'EVD-VID-009',sz:'312 MB',ts:'2024-03-16 18:52',s:'PENDING'},
+  {t:'&#128196;',n:'bank_transfer_records.xlsx',id:'EVD-DOC-010',sz:'1.4 MB',ts:'2024-03-17 10:08',s:'ANALYZED'},
+  {t:'&#128190;',n:'encrypted_drive_image.iso',id:'EVD-ARC-011',sz:'4.7 GB',ts:'2024-03-17 15:30',s:'PENDING'},
+  {t:'&#128247;',n:'ocr_scan_handwritten.tif',id:'EVD-IMG-012',sz:'22 MB',ts:'2024-03-18 09:00',s:'ANALYZED'},
+];
+
+function renderEvidenceTable(filter){
+  filter=filter||'';
+  var tbody=document.getElementById('evidenceBody');
+  var filtered=evidenceFiles.filter(function(f){
+    return f.n.toLowerCase().indexOf(filter.toLowerCase())>=0||f.id.toLowerCase().indexOf(filter.toLowerCase())>=0;
+  });
+  tbody.innerHTML=filtered.map(function(f){
+    var bc=f.s==='ANALYZED'?'bz':f.s==='ALERT'?'bl':'bp';
+    return '<tr><td><span class="file-icon">'+f.t+'</span></td><td><div class="file-name">'+f.n+'</div></td><td><div class="file-meta">'+f.id+' // '+f.sz+' // '+f.ts+'</div></td><td><span class="cs-badge '+bc+'">'+f.s+'</span></td></tr>';
+  }).join('');
+  var ec=document.getElementById('evCount');
+  if(ec) ec.textContent=evidenceFiles.length;
+  var eb=document.getElementById('evBadge');
+  if(eb) eb.textContent=evidenceFiles.length;
+}
+window.filterEvidence=function(){renderEvidenceTable(document.getElementById('evidenceSearch').value);};
+
+window.handleFileUpload=function(e){
+  var files=Array.from(e.target.files);
+  files.forEach(function(f){
+    var ext=f.name.split('.').pop().toUpperCase();
+    var icon='&#128196;';
+    if(['MP4','MOV','AVI'].indexOf(ext)>=0) icon='&#127909;';
+    else if(['JPG','PNG','JPEG','TIF'].indexOf(ext)>=0) icon='&#128247;';
+    else if(['MP3','WAV'].indexOf(ext)>=0) icon='&#127908;';
+    else if(['ZIP','ISO','RAR'].indexOf(ext)>=0) icon='&#128190;';
+    var size=(f.size/1048576).toFixed(1)+' MB';
+    var now=new Date().toISOString().slice(0,16).replace('T',' ');
+    evidenceFiles.unshift({t:icon,n:f.name,id:'EVD-NEW-'+Math.floor(Math.random()*999),sz:size,ts:now,s:'PENDING'});
+  });
+  renderEvidenceTable();
+  showToast(files.length+' file(s) uploaded to Evidence Locker','success');
+  e.target.value='';
+};
+
+var uploadZone=document.getElementById('uploadZone');
+uploadZone.addEventListener('dragover',function(e){e.preventDefault();uploadZone.classList.add('drag-over');});
+uploadZone.addEventListener('dragleave',function(){uploadZone.classList.remove('drag-over');});
+uploadZone.addEventListener('drop',function(e){
+  e.preventDefault();uploadZone.classList.remove('drag-over');
+  if(e.dataTransfer.files.length) handleFileUpload({target:{files:e.dataTransfer.files},preventDefault:function(){}});
+});
+
+// ---- TIMELINE ----
+var tlEvents=[
+  {time:'14:18:03',text:"Suspect alibi contradicts CCTV placement at Dock 14",type:'contradiction',desc:'CCTV timestamp vs. phone GPS do not align by 4.3 km.',dot:'ed-r'},
+  {time:'14:02:11',text:"AI identified alias 'The Architect' linked to Marcus Chen",type:'ai',desc:'Cross-referenced 14 documents. Confidence: 97.2%.',dot:'ed-c'},
+  {time:'13:52:41',text:"Encrypted transfer flagged — NORTHSTAR LOGISTICS",type:'ai',desc:'$2.3M transfer routed through 3 shell companies.',dot:'ed-c'},
+  {time:'13:30:00',text:"Viktor Sokolov contact log extracted from chat dump",type:'ai',desc:'47 messages referencing the delivery recovered.',dot:'ed-c'},
+  {time:'12:44:09',text:"OCR pass complete — financial_memo_enc.pdf",type:'ai',desc:'3 new entities extracted. Keywords: delivery, dock, container.',dot:'ed-c'},
+  {time:'12:30:17',text:"Witness A. Fischer recants prior statement",type:'contradiction',desc:"Prior statement: 'never met Marcus'. New recording contradicts.",dot:'ed-r'},
+  {time:'11:45:00',text:"Vehicle EVD-VID-004 confirmed at Hamburg Port",type:'normal',desc:'Plate match confidence: 99.1%. Driver identity pending.',dot:'ed-g'},
+  {time:'10:02:55',text:"New entity detected: A. Fischer (potential witness)",type:'ai',desc:'Mentioned in 3 separate documents.',dot:'ed-c'},
+  {time:'09:33:12',text:"Financial record gap: 3-day window missing",type:'contradiction',desc:'Bank records show $0 activity during known delivery window.',dot:'ed-r'},
+  {time:'08:15:00',text:"Case file updated by Agent J. Mercer",type:'normal',desc:'Added 3 new evidence files.',dot:'ed-m'},
+  {time:'07:00:00',text:"AI Confidence recalculated: 94.7%",type:'ai',desc:'Overall case confidence up 2.1%.',dot:'ed-c'},
+  {time:'2024-03-17 22:00',text:"Encrypted drive image mounted successfully",type:'normal',desc:'EVD-ARC-011 decryption complete.',dot:'ed-m'},
+];
+var currentTLFilter='all';
+function setTLFilter(f,btn){
+  currentTLFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  renderTimeline();
+}
+window.setTLFilter=setTLFilter;
+
+function renderTimeline(){
+  var container=document.getElementById('timelineEvents');
+  var filtered=currentTLFilter==='all'?tlEvents:tlEvents.filter(function(e){return e.type===currentTLFilter;});
+  container.innerHTML=filtered.map(function(e){
+    var badge='';
+    if(e.type==='contradiction') badge='<span class="ev-badge ev-con">CONTRADICTION</span>';
+    else if(e.type==='ai') badge='<span class="ev-badge ev-ai">AI DETECTED</span>';
+    return '<div class="event-item"><div class="event-dot '+e.dot+'"></div><div style="flex:1"><div class="event-time">'+e.time+'</div><div class="event-text">'+e.text+badge+'</div><div style="font-size:11px;color:var(--muted);margin-top:2px">'+e.desc+'</div></div></div>';
+  }).join('');
+}
+
+// ---- GRAPH ----
+var gNodes=[
+  {id:0,label:'Marcus Chen',role:'Primary Suspect',color:'#ff3b6b',r:28,x:0,y:0,baseX:null,baseY:null,details:'ID: SUS-001 // Confidence: 87% // Aliases: The Architect, MC'},
+  {id:1,label:'Viktor Sokolov',role:'Secondary Suspect',color:'#f0b400',r:22,x:0,y:0,baseX:null,baseY:null,details:'ID: SUS-002 // Confidence: 68% // Last seen: Hamburg Port'},
+  {id:2,label:'Elena Kowalski',role:'Secondary Suspect',color:'#f0b400',r:20,x:0,y:0,baseX:null,baseY:null,details:'ID: SUS-003 // Confidence: 41% // Financial link confirmed'},
+  {id:3,label:'NORTHSTAR\nLOGISTICS',role:'Organization',color:'#8888aa',r:22,x:0,y:0,baseX:null,baseY:null,details:'ORG-001 // Shell company // 3 suspicious transfers'},
+  {id:4,label:'Unknown #7',role:'Person of Interest',color:'#00e5ff',r:18,x:0,y:0,baseX:null,baseY:null,details:'ID: POI-007 // Unidentified // 4 CCTV appearances'},
+  {id:5,label:'A. Fischer',role:'Witness',color:'#00ff88',r:16,x:0,y:0,baseX:null,baseY:null,details:'ID: WIT-001 // Recanted statement // Under protection'},
+  {id:6,label:'Hamburg\nPort',role:'Location',color:'#667788',r:18,x:0,y:0,baseX:null,baseY:null,details:'LOC-001 // Key handoff location // 6 evidence items'},
+  {id:7,label:'Dock 14',role:'Location',color:'#667788',r:14,x:0,y:0,baseX:null,baseY:null,details:'LOC-002 // Sub-location Hamburg Port // 2 cameras'},
+];
+var gEdges=[
+  {a:0,b:1,w:3},{a:0,b:2,w:2},{a:0,b:3,w:3},{a:0,b:4,w:1},
+  {a:1,b:3,w:2},{a:1,b:6,w:2},{a:2,b:3,w:1},{a:2,b:5,w:1},
+  {a:3,b:6,w:3},{a:4,b:6,w:1},{a:5,b:0,w:1},{a:6,b:7,w:3},
+  {a:1,b:7,w:2},{a:0,b:6,w:2},
+];
+
+var gCanvas,gCtx,gAnimating=false,gAnimFrame;
+var gDragging=null,gDragOX=0,gDragOY=0;
+var gPhase=0;
+
+function initGraph(){
+  gCanvas=document.getElementById('graphCanvas');
+  gCtx=gCanvas.getContext('2d');
+  resizeCanvas();
+  window.addEventListener('resize',function(){if(currentView==='graph'){resizeCanvas();drawGraph();}});
+  gCanvas.addEventListener('mousedown',onGMD);
+  gCanvas.addEventListener('mousemove',onGMM);
+  gCanvas.addEventListener('mouseup',onGMU);
+  gCanvas.addEventListener('touchstart',onGTS,{passive:false});
+  gCanvas.addEventListener('touchmove',onGTM,{passive:false});
+  gCanvas.addEventListener('touchend',function(){gDragging=null;});
+  placeNodes();
+  drawGraph();
+}
+
+function resizeCanvas(){
+  if(!gCanvas) return;
+  var rect=gCanvas.getBoundingClientRect();
+  gCanvas.width=rect.width*window.devicePixelRatio;
+  gCanvas.height=rect.height*window.devicePixelRatio;
+  if(gCtx){
+    gCtx.setTransform(1,0,0,1,0,0);
+    gCtx.scale(window.devicePixelRatio,window.devicePixelRatio);
+  }
+}
+
+function placeNodes(){
+  if(!gCanvas) return;
+  var W=gCanvas.getBoundingClientRect().width||600;
+  var H=gCanvas.getBoundingClientRect().height||420;
+  var cx=W/2,cy=H/2;
+  gNodes[0].x=cx;gNodes[0].y=cy;
+  var configs=[
+    [0,0],[60,155],[130,155],[200,130],[280,115],[160,155],[240,145],[200,170]
+  ];
+  for(var i=1;i<gNodes.length;i++){
+    var ang=configs[i][0]*Math.PI/180;
+    var rad=configs[i][1];
+    gNodes[i].x=cx+Math.cos(ang)*rad;
+    gNodes[i].y=cy+Math.sin(ang)*rad;
+  }
+}
+
+function resetGraph(){
+  gAnimating=false;
+  if(gAnimFrame) cancelAnimationFrame(gAnimFrame);
+  document.getElementById('animBtn').textContent='\u25BA Animate';
+  gNodes.forEach(function(n){n.baseX=null;n.baseY=null;});
+  placeNodes();
+  drawGraph();
+}
+window.resetGraph=resetGraph;
+
+function toggleAnimate(){
+  gAnimating=!gAnimating;
+  document.getElementById('animBtn').textContent=gAnimating?'&#9646; Stop':'&#9654; Animate';
+  if(gAnimating) graphAnimate();
+  else cancelAnimationFrame(gAnimFrame);
+}
+window.toggleAnimate=toggleAnimate;
+
+function graphAnimate(){
+  if(!gAnimating) return;
+  gPhase+=0.015;
+  gNodes.forEach(function(n,i){
+    if(i===0) return;
+    if(n.baseX===null){n.baseX=n.x;n.baseY=n.y;}
+    n.x=n.baseX+Math.sin(gPhase+i*1.2)*7;
+    n.y=n.baseY+Math.cos(gPhase+i*0.9)*5;
+  });
+  drawGraph();
+  gAnimFrame=requestAnimationFrame(graphAnimate);
+}
+
+function drawGraph(){
+  if(!gCtx||!gCanvas) return;
+  var W=gCanvas.getBoundingClientRect().width;
+  var H=gCanvas.getBoundingClientRect().height;
+  gCtx.clearRect(0,0,W,H);
+  // bg
+  gCtx.fillStyle='#030508';
+  gCtx.fillRect(0,0,W,H);
+  // grid
+  gCtx.strokeStyle='rgba(0,229,255,0.04)';
+  gCtx.lineWidth=1;
+  for(var x=0;x<W;x+=30){gCtx.beginPath();gCtx.moveTo(x,0);gCtx.lineTo(x,H);gCtx.stroke();}
+  for(var y=0;y<H;y+=30){gCtx.beginPath();gCtx.moveTo(0,y);gCtx.lineTo(W,y);gCtx.stroke();}
+  // edges
+  gEdges.forEach(function(e){
+    var a=gNodes[e.a],b=gNodes[e.b];
+    gCtx.beginPath();
+    gCtx.moveTo(a.x,a.y);
+    gCtx.lineTo(b.x,b.y);
+    gCtx.strokeStyle='rgba(0,229,255,'+(0.1+e.w*0.1)+')';
+    gCtx.lineWidth=e.w;
+    gCtx.shadowBlur=5*e.w;
+    gCtx.shadowColor='rgba(0,229,255,0.3)';
+    gCtx.stroke();
+    gCtx.shadowBlur=0;
+  });
+  // nodes
+  gNodes.forEach(function(n){
+    gCtx.beginPath();
+    gCtx.arc(n.x,n.y,n.r+7,0,Math.PI*2);
+    gCtx.fillStyle=n.color+'18';
+    gCtx.fill();
+    gCtx.beginPath();
+    gCtx.arc(n.x,n.y,n.r,0,Math.PI*2);
+    gCtx.fillStyle=n.color+'28';
+    gCtx.fill();
+    gCtx.strokeStyle=n.color;
+    gCtx.lineWidth=2;
+    gCtx.shadowBlur=12;
+    gCtx.shadowColor=n.color;
+    gCtx.stroke();
+    gCtx.shadowBlur=0;
+    gCtx.fillStyle='#e8edf5';
+    gCtx.font='600 10px Inter,sans-serif';
+    gCtx.textAlign='center';
+    gCtx.textBaseline='middle';
+    var lines=n.label.split('\n');
+    lines.forEach(function(l,li){
+      gCtx.fillText(l,n.x,n.y+(li-(lines.length-1)/2)*13);
+    });
+  });
+}
+
+function getGPos(e){
+  var rect=gCanvas.getBoundingClientRect();
+  return {x:e.clientX-rect.left,y:e.clientY-rect.top};
+}
+function getNodeAt(x,y){
+  for(var i=0;i<gNodes.length;i++){
+    var n=gNodes[i];
+    if(Math.sqrt((n.x-x)*(n.x-x)+(n.y-y)*(n.y-y))<=n.r+6) return n;
+  }
+  return null;
+}
+var mouseDownPos=null;
+function onGMD(e){
+  var pos=getGPos(e);
+  mouseDownPos={x:pos.x,y:pos.y};
+  gDragging=getNodeAt(pos.x,pos.y);
+  if(gDragging){gDragOX=pos.x-gDragging.x;gDragOY=pos.y-gDragging.y;gDragging.baseX=null;gDragging.baseY=null;}
+}
+function onGMM(e){
+  if(!gDragging) return;
+  var pos=getGPos(e);
+  gDragging.x=pos.x-gDragOX;
+  gDragging.y=pos.y-gDragOY;
+  drawGraph();
+}
+function onGMU(e){
+  if(gDragging){
+    gDragging=null;
+  } else if(mouseDownPos){
+    var pos=getGPos(e);
+    var dx=pos.x-mouseDownPos.x,dy=pos.y-mouseDownPos.y;
+    if(Math.sqrt(dx*dx+dy*dy)<5){
+      var n=getNodeAt(pos.x,pos.y);
+      if(n) showNodeInfo(n);
+    }
+  }
+  mouseDownPos=null;
+  gDragging=null;
+}
+function onGTS(e){
+  e.preventDefault();
+  var touch=e.touches[0];
+  var pos=getGPos(touch);
+  gDragging=getNodeAt(pos.x,pos.y);
+  if(gDragging){gDragOX=pos.x-gDragging.x;gDragOY=pos.y-gDragging.y;gDragging.baseX=null;gDragging.baseY=null;}
+}
+function onGTM(e){
+  e.preventDefault();
+  if(!gDragging) return;
+  var touch=e.touches[0];
+  var pos=getGPos(touch);
+  gDragging.x=pos.x-gDragOX;
+  gDragging.y=pos.y-gDragOY;
+  drawGraph();
+}
+
+function showNodeInfo(n){
+  var el=document.getElementById('nodeInfo');
+  document.getElementById('nodeInfoName').textContent=n.label.replace('\n',' ');
+  document.getElementById('nodeInfoDetails').innerHTML='<strong style="color:'+n.color+'">'+n.role+'</strong> &nbsp;|&nbsp; '+n.details;
+  el.classList.add('visible');
+}
+
+// ---- OCR ----
+var ocrData=[
+  {
+    messages:[
+      {side:'left',sender:'VS-7741',time:'02:11:43',text:'The <span class="kw-r">delivery</span> is confirmed for <span class="kw-g">March 17</span>. Use the secondary <span class="kw-r">dock</span>.'},
+      {side:'right',sender:'MC-001',time:'02:12:05',text:'Understood. <span class="kw-r">Container</span> ID is NL-4492-X. Confirm with <span class="kw-g">Fischer</span> before arrival.'},
+      {side:'left',sender:'VS-7741',time:'02:13:22',text:'<span class="kw-g">Fischer</span> is handled. <span class="kw-r">Payment</span> routed through <span class="kw-r">NORTHSTAR</span>. No trace.'},
+      {side:'right',sender:'MC-001',time:'02:14:01',text:'Do not contact me on this <span class="kw-r">channel</span> again after tonight.'},
+      {side:'left',sender:'VS-7741',time:'02:14:48',text:'Agreed. <span class="kw-g">Hamburg</span> at 06:00. Dock <span class="kw-r">14</span>.'},
+    ],
+    entities:[
+      {cls:'et-p',type:'PERSON',label:'Viktor Sokolov',count:'12 refs'},
+      {cls:'et-p',type:'PERSON',label:'Marcus Chen',count:'9 refs'},
+      {cls:'et-p',type:'PERSON',label:'A. Fischer',count:'3 refs'},
+      {cls:'et-o',type:'ORG',label:'NORTHSTAR LOGISTICS',count:'4 refs'},
+      {cls:'et-l',type:'LOCATION',label:'Hamburg Port',count:'2 refs'},
+      {cls:'et-l',type:'LOCATION',label:'Dock 14',count:'5 refs'},
+      {cls:'et-k',type:'KEYWORD',label:'delivery',count:'7 refs'},
+      {cls:'et-k',type:'KEYWORD',label:'container',count:'4 refs'},
+      {cls:'et-k',type:'KEYWORD',label:'payment',count:'3 refs'},
+    ],
+    meta:[{k:'Filename',v:'chat_export_enc.txt'},{k:'Device',v:'Samsung Galaxy S22'},{k:'Created',v:'2024-03-15 02:10'},{k:'MD5',v:'a3f9...d712'},{k:'Language',v:'English'},{k:'Confidence',v:'98.4%'}]
+  },
+  {
+    messages:[
+      {side:'left',sender:'NORTHSTAR',time:'MEMO',text:'RE: <span class="kw-g">Q1 Transfer</span> Authorization — Amount: <span class="kw-r">$2,340,000</span>'},
+      {side:'right',sender:'NORTHSTAR',time:'',text:'Recipient: <span class="kw-r">Baltic Shell Ltd</span> // Account: <span class="kw-g">DE44 5001 0517</span>'},
+      {side:'left',sender:'NORTHSTAR',time:'',text:'Authorization Code: <span class="kw-r">NL-AUTH-9912-X</span>'},
+      {side:'right',sender:'NORTHSTAR',time:'',text:'Signed: <span class="kw-g">M. Chen</span>, Director of Operations'},
+      {side:'left',sender:'NORTHSTAR',time:'',text:'Date: <span class="kw-r">2024-03-14</span> // Reference: <span class="kw-g">NF-DOCK-0317</span>'},
+    ],
+    entities:[
+      {cls:'et-o',type:'ORG',label:'NORTHSTAR LOGISTICS',count:'8 refs'},
+      {cls:'et-o',type:'ORG',label:'Baltic Shell Ltd',count:'3 refs'},
+      {cls:'et-p',type:'PERSON',label:'M. Chen (Marcus Chen)',count:'2 refs'},
+      {cls:'et-k',type:'KEYWORD',label:'transfer',count:'5 refs'},
+      {cls:'et-k',type:'KEYWORD',label:'$2,340,000',count:'1 ref'},
+    ],
+    meta:[{k:'Filename',v:'financial_memo_enc.pdf'},{k:'Device',v:'PDF Generator 2.1'},{k:'Created',v:'2024-03-14 16:44'},{k:'MD5',v:'b7c2...e441'},{k:'Language',v:'English'},{k:'Confidence',v:'99.1%'}]
+  },
+  {
+    messages:[
+      {side:'left',sender:'CCTV FRAME',time:'09:14:32',text:'<span class="kw-g">License Plate Detected:</span> <span class="kw-r">HH-XN-4492</span>'},
+      {side:'right',sender:'AI OCR',time:'09:14:33',text:'Registered owner: <span class="kw-r">NORTHSTAR LOGISTICS GmbH</span>'},
+      {side:'left',sender:'AI OCR',time:'09:14:33',text:'Location: <span class="kw-g">Hamburg Port, Dock 14 entrance</span>'},
+      {side:'right',sender:'AI OCR',time:'09:14:34',text:'Driver biometric match: <span class="kw-r">Viktor Sokolov</span> — confidence <span class="kw-g">91.3%</span>'},
+    ],
+    entities:[
+      {cls:'et-p',type:'PERSON',label:'Viktor Sokolov',count:'1 ref'},
+      {cls:'et-o',type:'ORG',label:'NORTHSTAR LOGISTICS GmbH',count:'2 refs'},
+      {cls:'et-l',type:'LOCATION',label:'Hamburg Port, Dock 14',count:'3 refs'},
+      {cls:'et-k',type:'KEYWORD',label:'HH-XN-4492 (plate)',count:'1 ref'},
+    ],
+    meta:[{k:'Filename',v:'cctv_frame_grab.png'},{k:'Device',v:'Axis P3245-V CCTV'},{k:'Created',v:'2024-03-12 09:14'},{k:'MD5',v:'f1a4...8b30'},{k:'Language',v:'N/A'},{k:'Confidence',v:'91.3%'}]
+  }
+];
+var currentOCR=0;
+function setOCRFile(i,btn){
+  currentOCR=i;
+  document.querySelectorAll('.ocr-file-btn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  renderOCR(i);
+}
+window.setOCRFile=setOCRFile;
+
+function renderOCR(i){
+  var d=ocrData[i];
+  document.getElementById('ocrContent').innerHTML=d.messages.map(function(m){
+    return '<div class="msg '+m.side+'">'
+      +(m.sender?'<div class="msg-sender">'+m.sender+'</div>':'')
+      +'<div>'+m.text+'</div>'
+      +(m.time?'<div class="msg-time">'+m.time+'</div>':'')
+      +'</div>';
+  }).join('');
+  document.getElementById('entityList').innerHTML=d.entities.map(function(e){
+    return '<div class="entity-item"><span class="entity-type '+e.cls+'">'+e.type+'</span>'+e.label+'<span class="entity-count">'+e.count+'</span></div>';
+  }).join('');
+  document.getElementById('metaGrid').innerHTML=d.meta.map(function(m){
+    return '<div class="meta-item"><div class="meta-key">'+m.k+'</div><div class="meta-val">'+m.v+'</div></div>';
+  }).join('');
+}
+window.reanalyzeOCR=function(){
+  showToast('Re-analyzing file... OCR engine running','info');
+  setTimeout(function(){showToast('OCR analysis complete — 0 new entities found','success');},2200);
+};
+
+// ---- SUSPICION SCORES ----
+var suspects=[
+  {name:'Marcus Chen',id:'SUS-001',risk:'CRITICAL',score:87,color:'#ff3b6b',
+   bars:[
+     {label:'Communication Links',pct:92,cls:'sbf-r'},
+     {label:'Financial Activity',pct:88,cls:'sbf-r'},
+     {label:'Geolocation Match',pct:79,cls:'sbf-r'},
+     {label:'Witness Testimony',pct:85,cls:'sbf-r'},
+   ],
+   alerts:['&#9888; Alibi contradiction confirmed','&#9888; 2 aliases detected']
+  },
+  {name:'Viktor Sokolov',id:'SUS-002',risk:'HIGH',score:68,color:'#f0b400',
+   bars:[
+     {label:'Communication Links',pct:74,cls:'sbf-g'},
+     {label:'Financial Activity',pct:65,cls:'sbf-g'},
+     {label:'Geolocation Match',pct:91,cls:'sbf-g'},
+     {label:'CCTV Identification',pct:60,cls:'sbf-g'},
+   ],
+   alerts:['&#9733; CCTV match at Dock 14']
+  },
+  {name:'Elena Kowalski',id:'SUS-003',risk:'MEDIUM',score:41,color:'#00e5ff',
+   bars:[
+     {label:'Communication Links',pct:38,cls:'sbf-c'},
+     {label:'Financial Activity',pct:55,cls:'sbf-c'},
+     {label:'Geolocation Match',pct:22,cls:'sbf-c'},
+     {label:'Document Evidence',pct:44,cls:'sbf-c'},
+   ],
+   alerts:['&#9679; Financial link under review']
+  },
+];
+
+function renderSuspectScores(){
+  var rings=document.getElementById('ringsRow');
+  rings.innerHTML=suspects.map(function(s,i){
+    return '<div class="ring-wrap"><canvas id="ring'+i+'" width="100" height="100"></canvas><div class="ring-label">'+s.name.split(' ')[0].toUpperCase()+'</div></div>';
+  }).join('');
+  suspects.forEach(function(s,i){drawRing(i,s.score,s.color);});
+
+  document.getElementById('suspectCards').innerHTML=suspects.map(function(s,i){
+    var rc=s.risk==='CRITICAL'?'bc':s.risk==='HIGH'?'bl':'bp';
+    return '<div class="suspect-card">'
+      +'<div class="suspect-name">'+s.name+'</div>'
+      +'<div class="suspect-id">'+s.id+' // '+s.risk+' RISK</div>'
+      +'<span class="cs-badge '+rc+'">'+s.risk+'</span>'
+      +'<div style="margin-top:12px">'
+      +s.bars.map(function(b,bi){
+        return '<div class="score-bar-wrap">'
+          +'<div class="score-bar-label"><span>'+b.label+'</span><span id="pct_'+i+'_'+bi+'">0%</span></div>'
+          +'<div class="score-bar-track"><div class="score-bar-fill '+b.cls+'" id="bar_'+i+'_'+bi+'" style="width:0%"></div></div>'
+          +'</div>';
+      }).join('')
+      +'</div>'
+      +'<div style="margin-top:10px">'
+      +s.alerts.map(function(a){return '<div class="alert-item" style="margin-bottom:4px"><div class="alert-title" style="font-size:11px">'+a+'</div></div>';}).join('')
+      +'</div>'
+      +'</div>';
+  }).join('');
+}
+
+function drawRing(i,pct,color){
+  var c=document.getElementById('ring'+i);
+  if(!c) return;
+  var cx=c.getContext('2d');
+  var r=38,x=50,y=50;
+  cx.clearRect(0,0,100,100);
+  cx.beginPath();cx.arc(x,y,r,0,Math.PI*2);
+  cx.strokeStyle='rgba(255,255,255,0.06)';cx.lineWidth=7;cx.stroke();
+  cx.beginPath();cx.arc(x,y,r,-Math.PI/2,-Math.PI/2+(pct/100)*Math.PI*2);
+  cx.strokeStyle=color;cx.lineWidth=7;cx.lineCap='round';
+  cx.shadowBlur=10;cx.shadowColor=color;cx.stroke();cx.shadowBlur=0;
+  cx.fillStyle='#e8edf5';cx.font='bold 16px Inter';cx.textAlign='center';cx.textBaseline='middle';
+  cx.fillText(pct+'%',x,y);
+}
+
+function animateScoreBars(){
+  suspects.forEach(function(s,i){
+    s.bars.forEach(function(b,bi){
+      var barEl=document.getElementById('bar_'+i+'_'+bi);
+      var pctEl=document.getElementById('pct_'+i+'_'+bi);
+      if(!barEl) return;
+      barEl.style.width='0%';
+      if(pctEl) pctEl.textContent='0%';
+      setTimeout(function(){
+        barEl.style.width=b.pct+'%';
+        var current=0;
+        var interval=setInterval(function(){
+          current=Math.min(current+2,b.pct);
+          if(pctEl) pctEl.textContent=current+'%';
+          if(current>=b.pct) clearInterval(interval);
+        },20);
+      },100+i*150+bi*80);
+    });
+  });
+}
+window.recalcScores=function(){
+  showToast('Recalculating suspicion scores...','info');
+  animateScoreBars();
+  suspects.forEach(function(s,i){drawRing(i,s.score,s.color);});
+  setTimeout(function(){showToast('Scores recalculated. No changes detected.','success');},1500);
+};
+
+// ---- ALERTS ----
+var alertsData=[
+  {title:'Alias Conflict — Marcus Chen',desc:'AI matched alias "The Architect" across 14 documents.',time:'14:18:03 UTC',cls:''},
+  {title:'Financial Transfer Flagged',desc:'$2.3M routed through NORTHSTAR LOGISTICS to shell account.',time:'13:01:22 UTC',cls:'al-gold'},
+  {title:'New OCR Extraction',desc:'47 messages recovered from chat_export_enc.txt.',time:'12:44:09 UTC',cls:'al-cyan'},
+  {title:'Geolocation Discrepancy',desc:'Suspect alibi does not match CCTV timestamps — 4.3 km variance.',time:'11:30:17 UTC',cls:''},
+  {title:'Witness Statement Contradicted',desc:'A. Fischer testimony contradicts new audio recording.',time:'10:15:00 UTC',cls:''},
+  {title:'New Entity Detected',desc:'A. Fischer identified as witness in 3 documents.',time:'10:02:55 UTC',cls:'al-cyan'},
+  {title:'Encrypted Drive Decrypted',desc:'EVD-ARC-011 contents now available for analysis.',time:'09:45:00 UTC',cls:'al-gold'},
+];
+var rndAlerts=[
+  ['New biometric match detected','AI matched facial recognition at airport terminal T2.',''],
+  ['Communication spike flagged','47% increase in encrypted channel activity.','al-gold'],
+  ['Vehicle spotted','CCTV confirms vehicle HH-XN-4492 at secondary location.',''],
+  ['Financial activity alert','New transaction from NORTHSTAR account flagged.','al-gold'],
+  ['New keyword extracted','OCR pass discovered new keyword: "shipment B"','al-cyan'],
+];
+
+function renderAlerts(){
+  document.getElementById('alertsFeedList').innerHTML=alertsData.map(function(a){
+    return '<div class="full-alert-item '+a.cls+'">'
+      +'<div class="fa-header"><span class="fa-title">&#9888; '+a.title+'</span><span class="fa-time">'+a.time+'</span></div>'
+      +'<div class="fa-desc">'+a.desc+'</div>'
+      +'</div>';
+  }).join('');
+  updateAlertCount();
+}
+
+function updateAlertCount(){
+  var cnt=alertsData.length;
+  document.getElementById('alertCount').textContent=cnt;
+  document.getElementById('sideAlertBadge').textContent=cnt;
+  document.getElementById('alertCountLabel').textContent=cnt+' active alerts';
+}
+
+window.simulateAlert=function(){
+  var r=rndAlerts[Math.floor(Math.random()*rndAlerts.length)];
+  var now=new Date();
+  var t=String(now.getUTCHours()).padStart(2,'0')+':'+String(now.getUTCMinutes()).padStart(2,'0')+':'+String(now.getUTCSeconds()).padStart(2,'0')+' UTC';
+  alertsData.unshift({title:r[0],desc:r[1],time:t,cls:r[2]});
+  renderAlerts();
+  showToast('New alert: '+r[0],'warning');
+};
+
+window.clearAlerts=function(){
+  alertsData.length=0;
+  renderAlerts();
+  document.getElementById('alertsFeedList').innerHTML='<div style="text-align:center;color:var(--muted);padding:40px;font-family:Share Tech Mono,monospace;font-size:12px">NO ACTIVE ALERTS // SYSTEM CLEAR</div>';
+  showToast('All alerts cleared','success');
+};
+
+// ---- RUN ANALYSIS ----
+window.runAnalysis=function(){
+  var prog=document.getElementById('apBlock');
+  var bar=document.getElementById('apBar');
+  var text=document.getElementById('apText');
+  prog.classList.add('visible');
+  var steps=[
+    [12,'INITIALIZING AI ANALYSIS ENGINE...'],
+    [25,'LOADING EVIDENCE BATCH #14...'],
+    [40,'RUNNING ENTITY RECOGNITION...'],
+    [55,'CROSS-REFERENCING TIMELINES...'],
+    [70,'DETECTING CONTRADICTIONS...'],
+    [84,'CALCULATING SUSPICION SCORES...'],
+    [95,'GENERATING REPORT...'],
+    [100,'ANALYSIS COMPLETE — 3 new findings']
+  ];
+  var si=0;
+  function go(){
+    if(si>=steps.length){
+      setTimeout(function(){prog.classList.remove('visible');bar.style.width='0%';},1800);
+      var now=new Date();
+      var t=String(now.getUTCHours()).padStart(2,'0')+':'+String(now.getUTCMinutes()).padStart(2,'0')+':'+String(now.getUTCSeconds()).padStart(2,'0')+' UTC';
+      alertsData.unshift({title:'Analysis complete — 3 new findings',desc:'Entity count updated. 1 new contradiction detected.',time:t,cls:'al-cyan'});
+      renderAlerts();
+      showToast('Analysis complete — 3 new findings','success');
+      return;
+    }
+    bar.style.width=steps[si][0]+'%';
+    text.textContent=steps[si][1];
+    si++;
+    setTimeout(go,350);
+  }
+  go();
+};
+
+// ---- NEW CASE MODAL ----
+window.openNewCaseModal=function(){
+  document.getElementById('newCaseModal').classList.add('open');
+};
+window.closeNewCaseModal=function(){
+  document.getElementById('newCaseModal').classList.remove('open');
+};
+window.submitNewCase=function(){
+  var name=document.getElementById('newCaseName').value.trim();
+  var priority=document.getElementById('newCasePriority').value;
+  if(!name){showToast('Please enter a case name','error');return;}
+  var id='EVD-2024-'+Math.floor(Math.random()*900+100);
+  var cls=priority==='CRITICAL'?'bc':priority==='PENDING'?'bp':'ba';
+  var item=document.createElement('div');
+  item.className='case-item';
+  item.innerHTML='<div class="case-id">'+id+'</div><div class="case-name">'+name+'</div><span class="cs-badge '+cls+'">'+priority+'</span>';
+  var list=document.getElementById('caseList');
+  list.insertBefore(item,list.firstChild);
+  closeNewCaseModal();
+  document.getElementById('newCaseName').value='';
+  document.getElementById('newCaseNotes').value='';
+  showToast('Case '+id+' created: '+name,'success');
+};
+document.getElementById('newCaseModal').addEventListener('click',function(e){
+  if(e.target===document.getElementById('newCaseModal')) closeNewCaseModal();
+});
+
+// ---- TOAST ----
+function showToast(msg,type){
+  type=type||'info';
+  var tc=document.getElementById('toast-container');
+  var t=document.createElement('div');
+  t.className='toast '+type;
+  t.textContent=msg;
+  tc.appendChild(t);
+  setTimeout(function(){
+    t.style.animation='toastOut 0.3s ease forwards';
+    setTimeout(function(){if(t.parentNode) t.parentNode.removeChild(t);},300);
+  },4000);
+}
+window.showToast=showToast;
+
+})();
+</script>
+</body>
+</html>

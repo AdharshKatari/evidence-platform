@@ -1,0 +1,23 @@
+{
+  "overview": "A fully functional forensic intelligence investigator dashboard for law enforcement and intelligence agencies. Upload evidence, run AI analysis, explore interactive timelines, visualize suspect relationship graphs, extract OCR entities, and track suspicion scores — all in a cinematic cyberpunk command interface.",
+  "features": [
+    "Case management with sidebar navigation and case list",
+    "Evidence file upload with drag-and-drop support",
+    "Simulated AI analysis with animated counters and alerts",
+    "Interactive timeline with contradiction detection",
+    "Canvas-based suspect relationship graph with node physics",
+    "OCR extraction panel with color-coded entity highlighting",
+    "Animated suspicion score bars with risk level indicators",
+    "Cyberpunk glassmorphism dashboard with neon glow animations"
+  ],
+  "category": "productivity",
+  "tags": [
+    "forensics",
+    "intelligence",
+    "investigation",
+    "dashboard",
+    "cyberpunk",
+    "law-enforcement"
+  ],
+  "last_updated": "2026-05-14T09:33:16.389Z"
+}
